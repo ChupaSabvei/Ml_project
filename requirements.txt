@@ -4,3 +4,4 @@ scikit-learn==1.9.1
 matplotlib==3.11.2
 requests==2.34.2
 ipython==9.18.1
+optuna==5.1.0
