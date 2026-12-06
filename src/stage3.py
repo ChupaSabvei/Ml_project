@@ -83,6 +83,12 @@ def configurations():
             )
 
 
+def forecast_recent_knn(scored, train_dates, dates, days, flag='knn'):
+    """Estimate show rates from the latest calendar days of eligible history."""
+    recent = train_dates[train_dates > train_dates.max() - pd.Timedelta(days=days)]
+    return forecast_by_flag(scored, recent, dates, flag)
+
+
 def evaluate_window(active, daily, horizon, validation, train_end):
     split = temporal_split(daily, horizon, {'train': (daily.index.min(), train_end), 'validation': validation})
     history, dates = split['train'], split['validation']
@@ -100,9 +106,8 @@ def evaluate_window(active, daily, horizon, validation, train_end):
         'IQR ИЛИ kNN ИЛИ LOF (этап 2)': forecast_by_flag(scored, history, dates, 'combined'),
     }
     for days in (60, 120, 240):
-        recent_history = history[history > history.max() - pd.Timedelta(days=days)]
-        predictions[f'kNN · доли за последние {days} дн.'] = forecast_by_flag(
-            scored, recent_history, dates, 'knn'
+        predictions[f'kNN · доли за последние {days} дн.'] = forecast_recent_knn(
+            scored, history, dates, days
         )
     inputs = booking_features(active, horizon)
     for name, feature_set, model in configurations():
