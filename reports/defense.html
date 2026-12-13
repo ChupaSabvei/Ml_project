@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Прогноз заездов в городском отеле</title>
+<style>
+  :root {
+    color-scheme: light;
+    --ink: #102d36;
+    --paper: #f6f9f7;
+    --accent: #126d66;
+    --muted: #465d65;
+    --line: #cbd9d5;
+    --pale: #e1f1eb;
+    font-family: Arial, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #e2ebe8; color: var(--ink); }
+  [hidden] { display: none !important; }
+  a { color: var(--accent); text-underline-offset: .18em; }
+  button { font: inherit; }
+  button:focus-visible, a:focus-visible, [tabindex]:focus-visible { outline: 3px solid #2d859d; outline-offset: 4px; }
+
+  .stage { padding: .8rem 1rem 5.1rem; }
+  .deck { width: min(100%, calc((100dvh - 6.1rem) * 16 / 9), 1440px); margin: 0 auto; container-type: inline-size; }
+  .slide {
+    background: var(--paper);
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    display: flex;
+    flex-direction: column;
+    padding: 3.8cqw 4.7cqw 2.8cqw;
+    font-size: 1.73cqw;
+    line-height: 1.36;
+  }
+
+  .slide + .slide { margin-top: 1rem; }
+  .js .slide { margin-top: 0; }
+  .slide::before { content: ""; flex: none; width: 4.2cqw; height: .42cqw; background: var(--accent); margin-bottom: 1.4cqw; }
+  h1, h2, h3, p { margin: 0; }
+  h1, h2 { letter-spacing: -.035em; line-height: 1.05; }
+  h2 { font-size: 3.55cqw; }
+  h3 { font-size: 1.9cqw; color: var(--accent); margin-bottom: .35em; line-height: 1.16; }
+  .subtitle { color: var(--muted); font-size: 1.64cqw; margin-top: .9cqw; }
+  .content { margin-top: 2.8cqw; }
+  .source { color: var(--muted); font-size: 1.05cqw; margin-top: auto; padding-top: 1.2cqw; }
+  .source a + a { margin-left: .9em; }
+
+  .cover { background: var(--ink); color: #fff; padding-top: 7.3cqw; }
+  .cover::before { background: #80d6c7; }
+  .cover .eyebrow { color: #a1e2d9; margin-bottom: 3.2cqw; font-size: 1.78cqw; }
+  .cover h1 { font-size: 6.05cqw; }
+  .cover .subtitle { color: #cfe6e2; font-size: 2.25cqw; margin-top: 2.55cqw; }
+  .cover .byline { margin-top: auto; font-size: 1.9cqw; padding-bottom: 1.9cqw; }
+
+  .stack { display: grid; gap: 1.55cqw; }
+  .split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3.5cqw; align-items: start; }
+  .comparison { grid-template-columns: minmax(0, 1fr) minmax(0, .42fr); gap: 3.2cqw; }
+  .compact { font-size: 1.54cqw; }
+  .metric { color: var(--accent); font-size: 3.02cqw; line-height: 1; font-weight: bold; margin-bottom: .36em; font-variant-numeric: tabular-nums; }
+  .note { color: var(--muted); margin-top: 1.1cqw; font-size: 1.4cqw; }
+  .rule { border-left: .35cqw solid var(--accent); padding-left: 1.25cqw; }
+
+  .bars { display: grid; gap: .95cqw; margin: 0; }
+  .bar-row { display: grid; grid-template-columns: minmax(0, 1fr) 4.9em; gap: .3em 1em; align-items: center; }
+  .bar-row dt { grid-column: 1; }
+  .bar-row dd { margin: 0; grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) 4.9em; gap: 1em; align-items: center; }
+  .track { height: 1.32cqw; background: var(--line); display: block; }
+  .track span { display: block; height: 100%; width: var(--value); background: #81aaa6; }
+  .selected .track span { background: var(--accent); }
+  .bar-row dd strong { text-align: right; font-variant-numeric: tabular-nums; }
+  .selected dt { font-weight: bold; }
+
+  .table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  .table th, .table td { text-align: right; padding: .67cqw .65cqw; border-bottom: 1px solid var(--line); }
+  .table th:first-child { text-align: left; }
+  .table thead th { color: var(--muted); font-size: .94em; vertical-align: bottom; }
+  .table tbody th { font-weight: normal; }
+  .table tr.highlight { background: var(--pale); color: var(--ink); }
+  .table .best { color: var(--accent); font-weight: bold; }
+
+  .controls {
+    display: none;
+    position: fixed;
+    bottom: .8rem;
+    left: 50%;
+    transform: translateX(-50%);
+    width: max-content;
+    max-width: calc(100vw - 1rem);
+    gap: .35rem;
+    padding: .35rem;
+    border-radius: .65rem;
+    align-items: center;
+    background: var(--ink);
+    box-shadow: 0 .4rem 1.5rem #102d3630;
+    color: #fff;
+    z-index: 1;
+  }
+  .js .controls { display: flex; }
+  .controls button {
+    background: transparent;
+    border: 0;
+    border-radius: .4rem;
+    padding: .55rem .65rem;
+    min-height: 40px;
+    color: inherit;
+    cursor: pointer;
+  }
+  .controls button:hover:not(:disabled) { background: #28525b; }
+  .controls button:disabled { opacity: .43; cursor: default; }
+  .controls button:focus-visible { outline-color: #9de8db; outline-offset: -2px; }
+  #counter { min-width: 4rem; text-align: center; font-variant-numeric: tabular-nums; }
+  #notes { color: var(--ink); background: var(--paper); border: 0; border-radius: .7rem; width: min(42rem, 92vw); max-height: 80vh; padding: 1.6rem; }
+  #notes::backdrop { background: #071f27b8; }
+  #notes h2 { font-size: 1.5rem; margin-bottom: 1rem; }
+  #notes p { line-height: 1.5; margin: .75rem 0; }
+  #notes button { margin-top: .8rem; padding: .5em .9em; border: 1px solid var(--ink); border-radius: .4rem; background: var(--pale); color: var(--ink); cursor: pointer; }
+  .speaker { display: none; }
+
+  @media (max-width: 700px) {
+    .stage { padding: 0 0 5.1rem; }
+    .deck { width: 100%; }
+    .slide { aspect-ratio: auto; min-height: 100%; padding: 1.65rem 1.05rem 1.4rem; font-size: 1rem; }
+    .slide::before { width: 2.5rem; height: .2rem; margin-bottom: .8rem; }
+    .cover { min-height: calc(100svh - 5.1rem); padding-top: 3.35rem; }
+    h2 { font-size: clamp(1.9rem, 6.6cqw, 2.8rem); }
+    h3 { font-size: 1.1rem; }
+    .subtitle, .cover .subtitle, .cover .eyebrow, .cover .byline { font-size: 1rem; }
+    .cover h1 { font-size: clamp(2.7rem, 9.2cqw, 4rem); }
+    .cover .eyebrow { margin-bottom: 2.5rem; }
+    .cover .byline { padding-top: 2rem; }
+    .source { font-size: .78rem; padding-top: 1.25rem; }
+    .content { margin-top: 1.35rem; }
+    .stack, .split, .bars { gap: .95rem; }
+    .split { grid-template-columns: minmax(0, 1fr); }
+    .compact, .note { font-size: .92rem; }
+    .metric { font-size: 2rem; }
+    .track { height: .65rem; }
+    .table { font-size: .88rem; }
+    .table th, .table td { padding: .4em .25em; }
+    .controls { font-size: .88rem; gap: .15rem; }
+    .controls button { padding: .45rem; }
+    #counter { min-width: 3rem; }
+  }
+
+  @page { size: 13.333in 7.5in; margin: 0; }
+  @media print {
+    body { background: #fff; }
+    .stage { padding: 0; }
+    .deck { width: 13.333in; max-width: none; }
+    .slide[data-slide] { display: flex !important; width: 100%; height: 7.5in; margin: 0; break-after: page; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    .slide[data-slide]:last-child { break-after: auto; }
+    .controls, #notes { display: none !important; }
+  }
+</style>
+</head>
+<body>
+<main class="stage">
+  <article class="deck" aria-label="Презентация к защите проекта">
+    <section class="slide cover" data-slide aria-labelledby="slide-1">
+      <p class="eyebrow">Центральный университет · Машинное обучение</p>
+      <h1 id="slide-1">Прогноз заездов<br>в городском отеле</h1>
+      <p class="subtitle">Активные брони за 14, 7 и 3 дня до заезда</p>
+      <p class="byline">Михаил Пелевин и Владислав Лукьяненко</p>
+      <div class="speaker"><p><strong>0:30.</strong> Отелю нужно заранее планировать смены и подготовку номеров. Расскажите, сколько заездов можно ожидать из броней, известных на дату прогноза.</p></div>
+    </section>
+
+    <section class="slide" data-slide aria-labelledby="slide-2">
+      <h2 id="slide-2">Как оцениваем число заездов</h2>
+      <p class="subtitle">79 330 броней городского отеля в Лиссабоне, июль 2015 — август 2017 года</p>
+      <div class="content stack">
+        <div><h3>Собираем активные брони</h3><p>Оставляем брони, созданные и ещё не отменённые к дате прогноза.</p></div>
+        <div><h3>Оцениваем вероятность заезда</h3><p>Суммируем вероятности по всем активным броням на дату заезда.</p></div>
+        <div><h3>Сравниваем с фактом</h3><p>Основная метрика — дневной MAE в заездах.</p></div>
+      </div>
+      <footer class="source"><a href="https://doi.org/10.1016/j.dib.2018.11.126">Hotel Booking Demand Datasets, H2</a></footer>
+      <div class="speaker"><p><strong>1:00.</strong> Целевое событие — статус Check-Out. В H2 есть итоговая версия брони, поэтому срезы восстанавливаются приближённо. Брони, появившиеся после даты прогноза, не входят в оцениваемую когорту.</p></div>
+    </section>
+
+    <section class="slide" data-slide aria-labelledby="slide-3">
+      <h2 id="slide-3">kNN с окном 60 дней выиграл валидацию</h2>
+      <p class="subtitle">Дневной MAE на трёх временных окнах, среднее по горизонтам 14, 7 и 3 дня</p>
+      <div class="content split comparison">
+        <dl class="bars">
+          <div class="bar-row"><dt>Исторический прогноз</dt><dd><span class="track" aria-hidden="true"><span style="--value:88.3%"></span></span><strong>2,649</strong></dd></div>
+          <div class="bar-row"><dt>Логистическая регрессия</dt><dd><span class="track" aria-hidden="true"><span style="--value:84.27%"></span></span><strong>2,528</strong></dd></div>
+          <div class="bar-row"><dt>kNN со всей историей</dt><dd><span class="track" aria-hidden="true"><span style="--value:80.1%"></span></span><strong>2,403</strong></dd></div>
+          <div class="bar-row selected"><dt>kNN с окном 60 дней</dt><dd><span class="track" aria-hidden="true"><span style="--value:69.5%"></span></span><strong>2,085</strong></dd></div>
+        </dl>
+        <div class="stack compact">
+          <div><h3>20 ближайших соседей</h3><p>Порог редкости оцениваем по всей доступной истории.</p></div>
+          <div><h3>60 календарных дней</h3><p>По недавним броням считаем две доли заездов, для обычных и редких броней.</p></div>
+          <div><h3>Подбор Optuna</h3><p>Лучший классификатор дал MAE 2,527.</p></div>
+        </div>
+      </div>
+      <footer class="source"><a href="https://github.com/ChupaSabvei/Ml_project/blob/mpelevin/notebooks/final.ipynb">Финальный ноутбук команды, этап 3</a></footer>
+      <div class="speaker"><p><strong>1:10.</strong> Влад предложил считать доли на недавней истории. Сравнили окна 60, 120 и 240 дней. Окно 120 дней на общей валидации дало 2,152. Optuna сравнивала 21 вариант с ранней остановкой после 20 шагов без улучшения на внутреннем окне.</p></div>
+    </section>
+
+    <section class="slide" data-slide aria-labelledby="slide-4">
+      <h2 id="slide-4">Окно 60 дней снизило MAE на 20,7%</h2>
+      <p class="subtitle">Один H2, одинаковые обучающие даты и окна оценки в 2017 году</p>
+      <div class="content">
+        <table class="table" aria-label="Сравнение среднего MAE на одинаковых датах">
+          <thead><tr><th scope="col">Дневной MAE, заезды</th><th scope="col">kNN Влада<br>вся история</th><th scope="col">Наш kNN<br>60 дней</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Валидация, 1 января — 14 февраля</th><td>1,515</td><td class="best">1,433</td></tr>
+            <tr class="highlight"><th scope="row">Тест, 1 мая — 31 августа</th><td>2,955</td><td class="best">2,342</td></tr>
+          </tbody>
+        </table>
+        <p class="note">MAE усреднён по горизонтам 14, 7 и 3 дня. Тест охватывает 123 даты заезда.</p>
+        <p class="note rule">У обеих версий kNN одинаковый принцип поиска редких броней. Разницу даёт период, по которому мы оцениваем доли заездов.</p>
+      </div>
+      <footer class="source"><a href="https://github.com/ChupaSabvei/Ml_project/blob/6e2f302d0d5f2fb504cf5170371dc5c60534687c/notebooks/Hotel_Final.ipynb">Ноутбук Влада, разделы 1–2</a> <a href="https://github.com/ChupaSabvei/Ml_project/blob/mpelevin/notebooks/final.ipynb">Наш ноутбук, правило 60 дней</a></footer>
+      <div class="speaker"><p><strong>1:00.</strong> Мы воспроизвели расчёт Влада и переоценили наш kNN на его обучающих датах до 15 декабря 2016 года с учётом доступности исходов. Так сравнили именно окна оценки долей. На летнем тесте MAE за 14, 7 и 3 дня у Влада составил 3,666, 3,473 и 1,727, у нас — 3,184, 2,565 и 1,278. Летний период уже использовался ранее.</p></div>
+    </section>
+
+    <section class="slide" data-slide aria-labelledby="slide-5">
+      <h2 id="slide-5">На апрельском тесте ошибка снизилась на 31%</h2>
+      <p class="subtitle">15 дат с 16 по 30 апреля 2017 года. Модель выбрана до расчёта теста</p>
+      <div class="content split comparison">
+        <dl class="bars">
+          <div class="bar-row"><dt>Исторический прогноз</dt><dd><span class="track" aria-hidden="true"><span style="--value:94.03%"></span></span><strong>2,915</strong></dd></div>
+          <div class="bar-row"><dt>Логистическая регрессия</dt><dd><span class="track" aria-hidden="true"><span style="--value:91.94%"></span></span><strong>2,850</strong></dd></div>
+          <div class="bar-row selected"><dt>kNN с окном 60 дней</dt><dd><span class="track" aria-hidden="true"><span style="--value:64.84%"></span></span><strong>2,010</strong></dd></div>
+        </dl>
+        <div class="stack compact">
+          <div><h3>2,732 / 1,879 / 1,419</h3><p>MAE за 14, 7 и 3 дня соответственно.</p></div>
+          <div><h3>93,3% среднего покрытия</h3><p>За 7 дней интервал покрыл 13 из 15 дат.</p></div>
+          <div><h3>8,13 заезда</h3><p>Средняя ширина интервала kNN. У исторического прогноза — 9,98.</p></div>
+        </div>
+      </div>
+      <footer class="source"><a href="https://github.com/ChupaSabvei/Ml_project/blob/mpelevin/reports/stage4_final.md">Отчёт, отложенная проверка H2</a></footer>
+      <div class="speaker"><p><strong>1:10.</strong> Эти апрельские даты не входили в прежние таблицы качества. Общий EDA охватывал весь H2. Интервалы калибровали на более ранних датах, исходы которых были известны к первому прогнозу этого окна.</p></div>
+    </section>
+
+    <section class="slide" data-slide aria-labelledby="slide-6">
+      <h2 id="slide-6">Что SHAP и LIME показали о прогнозе</h2>
+      <p class="subtitle">Прогноз вероятности заезда по отдельным броням за 7 дней</p>
+      <div class="content split">
+        <div class="stack">
+          <div><h3>kNN с окном 60 дней</h3><p>По SHAP больше всего влияют отклонение от медианного срока и сам срок.</p></div>
+          <div><h3>Вероятности заезда</h3><p>93,49% для обычных броней и 93,92% для редких.</p></div>
+        </div>
+        <div class="stack">
+          <div><h3>Логистическая регрессия</h3><p>Вклад SHAP приходится на срок бронирования, единственный признак модели.</p></div>
+          <div><h3>Точность LIME</h3><p>У kNN локальный R² от 0,14 до 0,43. Линейное приближение плохо передаёт порог.</p></div>
+        </div>
+      </div>
+      <footer class="source"><a href="https://github.com/ChupaSabvei/Ml_project/blob/mpelevin/notebooks/final.ipynb">Финальный ноутбук, этап 4</a> <a href="https://arxiv.org/abs/1705.07874">SHAP</a> <a href="https://arxiv.org/abs/1602.04938">LIME</a></footer>
+      <div class="speaker"><p><strong>1:15.</strong> SHAP перебирает все коалиции трёх исходных признаков относительно 128 исторических броней. Вклады с фоном точно воспроизводят вероятность. LIME обучает локальную взвешенную регрессию. У Влада объект объяснения другой: он передаёт уже вычисленный флаг, поэтому его R² описывает приближение другой функции.</p></div>
+    </section>
+
+    <section class="slide" data-slide aria-labelledby="slide-7">
+      <h2 id="slide-7">Два дня, когда прогноз заметно ошибся</h2>
+      <p class="subtitle">Летняя диагностика, горизонт 7 дней</p>
+      <div class="content split">
+        <div class="stack">
+          <div><h3>28 мая</h3><p class="metric">74,19 → 60</p><p>Прогноз и факт из 79 активных броней.</p></div>
+          <div><h3>Откуда завышение</h3><p>Фон SHAP уже даёт 73,92 заезда. Вклады добавляют 0,28.</p></div>
+        </div>
+        <div class="stack">
+          <div><h3>25 августа</h3><p class="metric">95,80 → 102</p><p>Прогноз и факт из 102 активных броней.</p></div>
+          <div><h3>Откуда занижение</h3><p>Вклады подняли прогноз на 0,36 заезда. Вероятности модели остались ниже 100%.</p></div>
+        </div>
+      </div>
+      <footer class="source"><a href="https://github.com/ChupaSabvei/Ml_project/blob/mpelevin/reports/stage4_final.md">Отчёт, разбор ошибок</a></footer>
+      <div class="speaker"><p><strong>1:00.</strong> Это максимальные завышение и занижение обеих версий kNN на 7-дневном горизонте. Покажите, как вклады отдельных броней суммируются до дневного прогноза. SHAP объясняет поведение модели, а причины отмен остаются вне данных.</p></div>
+    </section>
+
+    <section class="slide" data-slide aria-labelledby="slide-8">
+      <h2 id="slide-8">В выходные дневная ошибка выше</h2>
+      <p class="subtitle">Разрез Влада, горизонт 7 дней, 123 даты заезда с мая по август 2017 года</p>
+      <div class="content">
+        <table class="table" aria-label="Дневной MAE по будням и выходным">
+          <thead><tr><th scope="col">Дата заезда</th><th scope="col">Дней</th><th scope="col">MAE Влада</th><th scope="col">Наш MAE</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Будни</th><td>89</td><td>3,394</td><td class="best">2,462</td></tr>
+            <tr class="highlight"><th scope="row">Выходные</th><td>34</td><td>3,679</td><td class="best">2,833</td></tr>
+          </tbody>
+        </table>
+        <p class="note">MAE указан в заездах за день. Будни и выходные определены по плановой дате заезда.</p>
+        <p class="note rule">Окно 60 дней уменьшило ошибку в обеих группах. На выходные приходится 34 даты, поэтому оценка по ним менее устойчива.</p>
+      </div>
+      <footer class="source"><a href="https://github.com/ChupaSabvei/Ml_project/blob/6e2f302d0d5f2fb504cf5170371dc5c60534687c/notebooks/Hotel_Final.ipynb">Ноутбук Влада, раздел 2, day_perf</a> <a href="https://github.com/ChupaSabvei/Ml_project/blob/mpelevin/notebooks/final.ipynb">Наш ноутбук, правило 60 дней</a></footer>
+      <div class="speaker"><p><strong>0:55.</strong> Сравните слайд с общим тестом. Здесь один горизонт, а там среднее трёх. На 7-дневном горизонте наши ошибки меньше в обеих группах. У Влада в среднем недосчёт 3,23 заезда в будни и 2,73 в выходные. У нашей модели на тех же днях — 2,23 и 1,74.</p></div>
+    </section>
+
+    <section class="slide" data-slide aria-labelledby="slide-9">
+      <h2 id="slide-9">Летом изменились сроки и загрузка</h2>
+      <p class="subtitle">История обучения и май–август 2017 года, горизонт 7 дней</p>
+      <div class="content split">
+        <div class="stack">
+          <div><h3>61 → 117 дней</h3><p>Медианный срок бронирования.</p></div>
+          <div><h3>44 → 63 брони</h3><p>Медианное число активных броней на дату.</p></div>
+          <div><h3>16,9% → 56,5%</h3><p>Доля редких броней по правилам kNN.</p></div>
+        </div>
+        <div class="stack">
+          <div><h3>Июль и август</h3><p>Прогноз недооценивал число заездов примерно на два в день.</p></div>
+          <div><h3>Концентрация канала</h3><p>В группе высокой концентрации только девять дней. Этого мало для устойчивого вывода.</p></div>
+        </div>
+      </div>
+      <footer class="source"><a href="https://github.com/ChupaSabvei/Ml_project/blob/mpelevin/reports/stage4_final.md">Отчёт, диагностика сдвига</a></footer>
+      <div class="speaker"><p><strong>1:00.</strong> Сравнили распределения по статистике Колмогорова–Смирнова и расстоянию Вассерштейна. MAE за 7 дней по месяцам лежит между 2,06 и 2,47. В этот расчёт входит наше исходное разбиение из финального ноутбука.</p></div>
+    </section>
+
+    <section class="slide" data-slide aria-labelledby="slide-10">
+      <h2 id="slide-10">Что можно использовать и что перепроверить</h2>
+      <p class="subtitle">Итоговая модель прогнозирует заезды среди активных броней</p>
+      <div class="content stack">
+        <div><h3>Прогноз на основе kNN</h3><p>На отложенных апрельских датах ошибка в среднем около двух заездов.</p></div>
+        <div><h3>Покрытие интервалов</h3><p>На горизонте 7 дней покрытие стоит проверить на более длинном периоде.</p></div>
+        <div><h3>Проверка на новых данных</h3><p>Пересчитать доли заездов, проверить сезонное смещение и качество по каналам.</p></div>
+      </div>
+      <footer class="source"><a href="https://github.com/ChupaSabvei/Ml_project/tree/mpelevin">Репозиторий команды</a></footer>
+      <div class="speaker"><p><strong>1:00.</strong> Подведите итог. H2 описывает один городской отель и приближённые исторические срезы. Короткий контрольный период ограничивает оценку покрытия. Будьте готовы объяснить выбор MAE, окна долей, SHAP и LIME.</p></div>
+    </section>
+  </article>
+</main>
+
+<nav class="controls" aria-label="Управление презентацией">
+  <button type="button" id="previous" aria-label="Предыдущий слайд">←</button>
+  <span id="counter" aria-live="polite"></span>
+  <button type="button" id="next" aria-label="Следующий слайд">→</button>
+  <button type="button" id="notes-button">Заметки</button>
+  <button type="button" id="fullscreen">Во весь экран</button>
+</nav>
+
+<dialog id="notes" aria-labelledby="notes-title">
+  <h2 id="notes-title">Заметки докладчика</h2>
+  <div id="notes-content"></div>
+  <form method="dialog"><button>Закрыть</button></form>
+</dialog>
+
+<script>
+  const slides = [...document.querySelectorAll('[data-slide]')];
+  const previous = document.getElementById('previous');
+  const next = document.getElementById('next');
+  const counter = document.getElementById('counter');
+  const notesButton = document.getElementById('notes-button');
+  const notes = document.getElementById('notes');
+  const notesContent = document.getElementById('notes-content');
+  const fullscreen = document.getElementById('fullscreen');
+  let activeIndex = 0;
+
+  function showSlide(index, moveFocus = false) {
+    activeIndex = Math.max(0, Math.min(index, slides.length - 1));
+    for (const [position, slide] of slides.entries()) {
+      slide.hidden = position !== activeIndex;
+    }
+    previous.disabled = activeIndex === 0;
+    next.disabled = activeIndex === slides.length - 1;
+    counter.textContent = (activeIndex + 1) + ' / ' + slides.length;
+    notesContent.replaceChildren(...slides[activeIndex].querySelector('.speaker').cloneNode(true).childNodes);
+    if (moveFocus) {
+      const title = slides[activeIndex].querySelector('h1, h2');
+      title.tabIndex = -1;
+      title.focus({ preventScroll: true });
+    }
+    window.scrollTo(0, 0);
+  }
+
+  function indexFromHash() {
+    const match = /^#slide-(\d+)$/.exec(window.location.hash);
+    return match ? Number(match[1]) - 1 : 0;
+  }
+
+  function goToSlide(index) {
+    showSlide(index, true);
+    history.replaceState(null, '', '#slide-' + (activeIndex + 1));
+  }
+
+  document.documentElement.classList.add('js');
+  showSlide(indexFromHash());
+  window.addEventListener('hashchange', () => showSlide(indexFromHash(), true));
+  previous.addEventListener('click', () => goToSlide(activeIndex - 1));
+  next.addEventListener('click', () => goToSlide(activeIndex + 1));
+  notesButton.addEventListener('click', () => notes.showModal());
+
+  fullscreen.hidden = !document.fullscreenEnabled;
+  fullscreen.addEventListener('click', async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await document.documentElement.requestFullscreen();
+    } catch {
+      fullscreen.hidden = true;
+    }
+  });
+  document.addEventListener('fullscreenchange', () => {
+    fullscreen.textContent = document.fullscreenElement ? 'Выйти из экрана' : 'Во весь экран';
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (notes.open || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (event.key === ' ' && event.target instanceof Element && event.target.closest('button, a')) return;
+    switch (event.key) {
+      case 'ArrowRight': case 'PageDown': case ' ':
+        event.preventDefault();
+        goToSlide(activeIndex + 1);
+        break;
+      case 'ArrowLeft': case 'PageUp':
+        event.preventDefault();
+        goToSlide(activeIndex - 1);
+        break;
+      case 'Home':
+        event.preventDefault();
+        goToSlide(0);
+        break;
+      case 'End':
+        event.preventDefault();
+        goToSlide(slides.length - 1);
+        break;
+    }
+  });
+</script>
+</body>
+</html>
