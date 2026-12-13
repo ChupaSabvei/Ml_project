@@ -7,20 +7,20 @@
 <style>
   :root {
     color-scheme: light;
-    --ink: #192f29;
-    --paper: #faf8f1;
-    --accent: #216346;
-    --muted: #4c5c53;
-    --line: #d3ddd2;
-    --pale: #e7efe4;
-    --gold: #efbe6b;
-    --radius: 1.65cqw;
+    --ink: #171717;
+    --paper: #e5e5e5;
+    --accent: #6240ec;
+    --muted: #4a4a4f;
+    --line: #dedce7;
+    --pale: #eee9ff;
+    --gold: #b7a4ff;
+    --radius: .72cqw;
     font-family: "Segoe UI", Arial, sans-serif;
     -webkit-font-smoothing: antialiased;
   }
 
   * { box-sizing: border-box; }
-  body { margin: 0; background: radial-gradient(ellipse at 18% 0%, #e0e9dd, #cad8cc 58%, #b8c8bc); color: var(--ink); }
+  body { margin: 0; background: #c8c8ca; color: var(--ink); }
   [hidden] { display: none !important; }
   a { color: var(--accent); text-underline-offset: .18em; }
   button { font: inherit; }
@@ -38,16 +38,17 @@
     font-size: 1.73cqw;
     line-height: 1.36;
     border-radius: var(--radius);
-    box-shadow: 0 1px 2px #122e2312, 0 1.1cqw 2.8cqw #16312524;
+    box-shadow: 0 2px 6px #15151514, 0 1.1cqw 2.7cqw #15151522;
   }
 
   .slide + .slide { margin-top: 1rem; }
   .js .slide { margin-top: 0; }
-  .slide::before { content: ""; flex: none; width: 4.2cqw; height: .42cqw; background: var(--accent); margin-bottom: 1.4cqw; }
+  .slide:not(.cover) h2 { background: #fafafa; padding: 1cqw 1.65cqw; border-radius: var(--radius); }
+  .slide:not(.cover) .subtitle { margin-left: .35cqw; }
   h1, h2, h3, p { margin: 0; }
   h1, h2 { letter-spacing: -.047em; line-height: 1.06; text-wrap: balance; }
   p { text-wrap: pretty; }
-  h2 { font-size: 3.55cqw; }
+  h2 { font-size: 3.42cqw; }
   h3 { font-size: 1.9cqw; color: var(--accent); margin-bottom: .35em; line-height: 1.16; }
   .subtitle { color: var(--muted); font-size: 1.64cqw; margin-top: .9cqw; }
   .content { margin-top: 2.8cqw; }
@@ -55,36 +56,60 @@
   .source a + a { margin-left: .9em; }
 
   .cover {
-    background: radial-gradient(ellipse at 88% 30%, #295844, transparent 62%), linear-gradient(135deg, #163127, #10241f);
-    color: #fffaf0;
-    padding-top: 6.1cqw;
+    background: #151515;
+    color: #f7f7f7;
+    padding-top: 5.1cqw;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
   }
-  .cover::before { background: var(--gold); }
-  .cover .eyebrow { color: #d4dfca; margin-bottom: 4.1cqw; font-size: 1.48cqw; }
-  .cover h1 { font-family: Georgia, serif; font-size: 5.85cqw; font-weight: normal; }
-  .cover .subtitle { color: #d4dfca; font-size: 1.88cqw; margin-top: 2cqw; }
-  .cover .byline { margin-top: auto; font-size: 1.55cqw; padding-bottom: 1.3cqw; }
-  .cover-layout { display: grid; align-items: center; grid-template-columns: 1fr .46fr; gap: 5cqw; }
-  .horizons { margin: 0; border-top: 1px solid #ffffff3d; }
+  .cover .eyebrow { color: #f3f3f3; font-weight: 750; margin-bottom: 7.5cqw; font-size: 1.55cqw; }
+  .cover h1 { font-size: 5.55cqw; font-weight: 750; }
+  .cover .subtitle { color: #ddd9ed; font-size: 1.88cqw; margin-top: 1.8cqw; }
+  .cover .byline { margin-top: auto; font-size: 1.55cqw; padding-bottom: 1.3cqw; color: #ddd9ed; }
+  .cover-layout { display: grid; align-items: center; grid-template-columns: 1fr .38fr; gap: 5cqw; }
+  .cover-art-frame { position: absolute; inset: 0; z-index: -1; contain: strict; }
+  .cover-art {
+    position: absolute;
+    z-index: -1;
+    right: -9cqw;
+    bottom: -17cqw;
+    width: 47cqw;
+    aspect-ratio: 1;
+    border-radius: 22%;
+    rotate: -26deg;
+    background: linear-gradient(147deg, #777281 2%, #333239 17%, #1f1d26 47%, #6442fa 72%, #26223b 98%);
+    box-shadow: inset 0 0 0 1px #ffffff31, inset 0 -.8cqw 2cqw #110e25, 0 2.1cqw 4cqw #0009;
+  }
+  .cover-art::after {
+    content: "";
+    position: absolute;
+    inset: 5% 7% 26%;
+    border-radius: 23%;
+    background: linear-gradient(155deg, #5c5766, #212027 39%, #2d2b37 60%, #795afb);
+    box-shadow: inset .18cqw .22cqw .45cqw #ffffff30, 0 .4cqw 1cqw #161321a3;
+  }
+  .horizons { margin: 0; border-top: 1px solid #ffffff3d; background: #18171eed; padding: 0 1.1cqw; border-radius: var(--radius); }
   .horizons div { display: flex; align-items: baseline; gap: .75cqw; padding: .62cqw 0; border-bottom: 1px solid #ffffff3d; }
-  .horizons dt { color: var(--gold); font: 3.65cqw/1.05 Georgia, serif; font-variant-numeric: lining-nums tabular-nums; min-width: 5.05cqw; }
-  .horizons dd { margin: 0; color: #d4dfca; font-size: 1.25cqw; }
+  .horizons div:last-child { border-bottom: 0; }
+  .horizons dt { color: var(--gold); font-size: 3.3cqw; line-height: 1.05; font-weight: 650; font-variant-numeric: tabular-nums; min-width: 5.05cqw; }
+  .horizons dd { margin: 0; color: #e8e4f4; font-size: 1.25cqw; }
 
   .stack { display: grid; gap: 1.55cqw; }
   .split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3.5cqw; align-items: start; }
   .comparison { grid-template-columns: minmax(0, 1fr) minmax(0, .42fr); gap: 3.2cqw; }
   .compact { font-size: 1.54cqw; }
   .procedure { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2cqw; }
-  .procedure > div { border-top: .24cqw solid var(--accent); padding-top: 1.25cqw; }
-  .surface { border-radius: var(--radius); padding: 1.7cqw; background: #fffdf7; box-shadow: 0 1px 2px #122e2314, 0 .45cqw 1.35cqw #122e2310; }
+  .procedure > div { border-top: .24cqw solid var(--accent); padding: 1.25cqw; background: #fafafa; border-radius: var(--radius); }
+  .surface { border-radius: var(--radius); padding: 1.7cqw; background: #fafafa; }
   .table-panel { padding: .45cqw 1.25cqw 1.05cqw; }
   .analysis-split { grid-template-columns: minmax(0, 1fr) minmax(0, .35fr); gap: 2.1cqw; }
-  .insight { background: var(--ink); color: #eef4e9; padding: 1.55cqw; border-radius: var(--radius); }
+  .insight { background: #211d30; color: #f2effa; padding: 1.55cqw; border-radius: var(--radius); }
   .insight .metric { color: var(--gold); font-size: 3.75cqw; }
-  .insight h3 { color: #e2f0db; }
+  .insight h3 { color: #f1eaff; }
   .case { border-top: .27cqw solid var(--case-color, var(--accent)); }
   .case .metric { color: var(--case-color, var(--accent)); }
-  .case-over { --case-color: #934329; }
+  .case-over { --case-color: #5b3eae; }
   .case > div + div { border-top: 1px solid var(--line); padding-top: 1cqw; }
   .metric { color: var(--accent); font-size: 3.02cqw; line-height: 1; font-weight: bold; margin-bottom: .36em; font-variant-numeric: tabular-nums; }
   .note { color: var(--muted); margin-top: 1.1cqw; font-size: 1.4cqw; }
@@ -94,9 +119,9 @@
   .bar-row { display: grid; grid-template-columns: minmax(0, 1fr) 4.9em; gap: .3em 1em; align-items: center; }
   .bar-row dt { grid-column: 1; }
   .bar-row dd { margin: 0; grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) 4.9em; gap: 1em; align-items: center; }
-  .track { height: 1.1cqw; background: #e6ebe2; display: block; border-radius: 100px; overflow: hidden; }
-  .track span { display: block; height: 100%; width: var(--value); background: #8ba995; border-radius: inherit; }
-  .selected .track span { background: linear-gradient(90deg, #256544, #3f8360); }
+  .track { height: 1.1cqw; background: #ebe8f1; display: block; border-radius: 100px; overflow: hidden; }
+  .track span { display: block; height: 100%; width: var(--value); background: #a79ac9; border-radius: inherit; }
+  .selected .track span { background: linear-gradient(90deg, #6240ec, #8065ff); }
   .bar-row dd strong { text-align: right; font-variant-numeric: tabular-nums; }
   .selected dt { font-weight: bold; }
 
@@ -136,13 +161,13 @@
     color: inherit;
     cursor: pointer;
   }
-  .controls button:hover:not(:disabled) { background: #345746; }
+  .controls button:hover:not(:disabled) { background: #423166; }
   @media (prefers-reduced-motion: no-preference) {
     .controls button { transition: background-color 140ms ease-out, scale 120ms ease-out; }
     .controls button:active:not(:disabled) { scale: .96; }
   }
   .controls button:disabled { opacity: .43; cursor: default; }
-  .controls button:focus-visible { outline-color: #9de8db; outline-offset: -2px; }
+  .controls button:focus-visible { outline-color: #c4b8ff; outline-offset: -2px; }
   #counter { min-width: 4rem; text-align: center; font-variant-numeric: tabular-nums; }
   #notes { color: var(--ink); background: var(--paper); border: 0; border-radius: .7rem; width: min(42rem, 92vw); max-height: 80vh; padding: 1.6rem; }
   #notes::backdrop { background: #071f27b8; }
@@ -158,11 +183,14 @@
     .slide::before { width: 2.5rem; height: .2rem; margin-bottom: .8rem; }
     .cover { min-height: calc(100svh - 5.1rem); padding-top: 3.35rem; }
     h2 { font-size: clamp(1.9rem, 6.6cqw, 2.8rem); }
+    .slide:not(.cover) h2 { padding: .65rem .7rem; border-radius: .55rem; }
     h3 { font-size: 1.1rem; }
     .subtitle, .cover .subtitle, .cover .eyebrow, .cover .byline { font-size: 1rem; }
     .cover h1 { font-size: clamp(2.65rem, 9cqw, 4rem); }
     .cover-layout { grid-template-columns: 1fr; gap: 1.7rem; }
-    .horizons { display: flex; justify-content: space-between; gap: .4rem; border-top: 0; }
+    .cover-art-frame { position: absolute; inset: 0; z-index: -1; contain: strict; }
+  .cover-art { width: 83cqw; right: -38cqw; bottom: -12cqw; opacity: .7; }
+    .horizons { display: flex; justify-content: space-between; gap: .4rem; border-top: 0; padding: .25rem .55rem; background: #18171e; }
     .horizons div { display: block; flex: 1; padding: .4rem 0; }
     .horizons dt { font-size: 1.75rem; }
     .horizons dd { font-size: .73rem; }
@@ -203,6 +231,7 @@
   <article class="deck" aria-label="Презентация к защите проекта">
     <section class="slide cover" data-slide aria-labelledby="slide-1">
       <p class="eyebrow">Центральный университет · Машинное обучение</p>
+      <div class="cover-art-frame" aria-hidden="true"><div class="cover-art"></div></div>
       <div class="cover-layout">
         <div>
           <h1 id="slide-1">Прогноз заездов<br>в городском отеле</h1>
@@ -349,12 +378,12 @@
       <h2 id="slide-9">Летом изменились сроки и загрузка</h2>
       <p class="subtitle">История обучения и май–август 2017 года, горизонт 7 дней</p>
       <div class="content split">
-        <div class="stack">
+        <div class="stack surface">
           <div><h3>61 → 117 дней</h3><p>Медианный срок бронирования.</p></div>
           <div><h3>44 → 63 брони</h3><p>Медианное число активных броней на дату.</p></div>
           <div><h3>16,9% → 56,5%</h3><p>Доля редких броней по правилам kNN.</p></div>
         </div>
-        <div class="stack">
+        <div class="stack surface">
           <div><h3>Июль и август</h3><p>Прогноз недооценивал число заездов примерно на два в день.</p></div>
           <div><h3>Концентрация канала</h3><p>В группе высокой концентрации только девять дней. Этого мало для устойчивого вывода.</p></div>
         </div>
@@ -366,7 +395,7 @@
     <section class="slide" data-slide aria-labelledby="slide-10">
       <h2 id="slide-10">Что можно использовать и что перепроверить</h2>
       <p class="subtitle">Итоговая модель прогнозирует заезды среди активных броней</p>
-      <div class="content stack">
+      <div class="content stack surface">
         <div><h3>Прогноз на основе kNN</h3><p>На отложенных апрельских датах ошибка в среднем около двух заездов.</p></div>
         <div><h3>Покрытие интервалов</h3><p>На горизонте 7 дней покрытие стоит проверить на более длинном периоде.</p></div>
         <div><h3>Проверка на новых данных</h3><p>Пересчитать доли заездов, проверить сезонное смещение и качество по каналам.</p></div>
