@@ -7,17 +7,20 @@
 <style>
   :root {
     color-scheme: light;
-    --ink: #102d36;
-    --paper: #f6f9f7;
-    --accent: #126d66;
-    --muted: #465d65;
-    --line: #cbd9d5;
-    --pale: #e1f1eb;
-    font-family: Arial, sans-serif;
+    --ink: #192f29;
+    --paper: #faf8f1;
+    --accent: #216346;
+    --muted: #4c5c53;
+    --line: #d3ddd2;
+    --pale: #e7efe4;
+    --gold: #efbe6b;
+    --radius: 1.65cqw;
+    font-family: "Segoe UI", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
   }
 
   * { box-sizing: border-box; }
-  body { margin: 0; background: #e2ebe8; color: var(--ink); }
+  body { margin: 0; background: radial-gradient(ellipse at 18% 0%, #e0e9dd, #cad8cc 58%, #b8c8bc); color: var(--ink); }
   [hidden] { display: none !important; }
   a { color: var(--accent); text-underline-offset: .18em; }
   button { font: inherit; }
@@ -34,13 +37,16 @@
     padding: 3.8cqw 4.7cqw 2.8cqw;
     font-size: 1.73cqw;
     line-height: 1.36;
+    border-radius: var(--radius);
+    box-shadow: 0 1px 2px #122e2312, 0 1.1cqw 2.8cqw #16312524;
   }
 
   .slide + .slide { margin-top: 1rem; }
   .js .slide { margin-top: 0; }
   .slide::before { content: ""; flex: none; width: 4.2cqw; height: .42cqw; background: var(--accent); margin-bottom: 1.4cqw; }
   h1, h2, h3, p { margin: 0; }
-  h1, h2 { letter-spacing: -.035em; line-height: 1.05; }
+  h1, h2 { letter-spacing: -.047em; line-height: 1.06; text-wrap: balance; }
+  p { text-wrap: pretty; }
   h2 { font-size: 3.55cqw; }
   h3 { font-size: 1.9cqw; color: var(--accent); margin-bottom: .35em; line-height: 1.16; }
   .subtitle { color: var(--muted); font-size: 1.64cqw; margin-top: .9cqw; }
@@ -48,17 +54,38 @@
   .source { color: var(--muted); font-size: 1.05cqw; margin-top: auto; padding-top: 1.2cqw; }
   .source a + a { margin-left: .9em; }
 
-  .cover { background: var(--ink); color: #fff; padding-top: 7.3cqw; }
-  .cover::before { background: #80d6c7; }
-  .cover .eyebrow { color: #a1e2d9; margin-bottom: 3.2cqw; font-size: 1.78cqw; }
-  .cover h1 { font-size: 6.05cqw; }
-  .cover .subtitle { color: #cfe6e2; font-size: 2.25cqw; margin-top: 2.55cqw; }
-  .cover .byline { margin-top: auto; font-size: 1.9cqw; padding-bottom: 1.9cqw; }
+  .cover {
+    background: radial-gradient(ellipse at 88% 30%, #295844, transparent 62%), linear-gradient(135deg, #163127, #10241f);
+    color: #fffaf0;
+    padding-top: 6.1cqw;
+  }
+  .cover::before { background: var(--gold); }
+  .cover .eyebrow { color: #d4dfca; margin-bottom: 4.1cqw; font-size: 1.48cqw; }
+  .cover h1 { font-family: Georgia, serif; font-size: 5.85cqw; font-weight: normal; }
+  .cover .subtitle { color: #d4dfca; font-size: 1.88cqw; margin-top: 2cqw; }
+  .cover .byline { margin-top: auto; font-size: 1.55cqw; padding-bottom: 1.3cqw; }
+  .cover-layout { display: grid; align-items: center; grid-template-columns: 1fr .46fr; gap: 5cqw; }
+  .horizons { margin: 0; border-top: 1px solid #ffffff3d; }
+  .horizons div { display: flex; align-items: baseline; gap: .75cqw; padding: .62cqw 0; border-bottom: 1px solid #ffffff3d; }
+  .horizons dt { color: var(--gold); font: 3.65cqw/1.05 Georgia, serif; font-variant-numeric: lining-nums tabular-nums; min-width: 5.05cqw; }
+  .horizons dd { margin: 0; color: #d4dfca; font-size: 1.25cqw; }
 
   .stack { display: grid; gap: 1.55cqw; }
   .split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3.5cqw; align-items: start; }
   .comparison { grid-template-columns: minmax(0, 1fr) minmax(0, .42fr); gap: 3.2cqw; }
   .compact { font-size: 1.54cqw; }
+  .procedure { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2cqw; }
+  .procedure > div { border-top: .24cqw solid var(--accent); padding-top: 1.25cqw; }
+  .surface { border-radius: var(--radius); padding: 1.7cqw; background: #fffdf7; box-shadow: 0 1px 2px #122e2314, 0 .45cqw 1.35cqw #122e2310; }
+  .table-panel { padding: .45cqw 1.25cqw 1.05cqw; }
+  .analysis-split { grid-template-columns: minmax(0, 1fr) minmax(0, .35fr); gap: 2.1cqw; }
+  .insight { background: var(--ink); color: #eef4e9; padding: 1.55cqw; border-radius: var(--radius); }
+  .insight .metric { color: var(--gold); font-size: 3.75cqw; }
+  .insight h3 { color: #e2f0db; }
+  .case { border-top: .27cqw solid var(--case-color, var(--accent)); }
+  .case .metric { color: var(--case-color, var(--accent)); }
+  .case-over { --case-color: #934329; }
+  .case > div + div { border-top: 1px solid var(--line); padding-top: 1cqw; }
   .metric { color: var(--accent); font-size: 3.02cqw; line-height: 1; font-weight: bold; margin-bottom: .36em; font-variant-numeric: tabular-nums; }
   .note { color: var(--muted); margin-top: 1.1cqw; font-size: 1.4cqw; }
   .rule { border-left: .35cqw solid var(--accent); padding-left: 1.25cqw; }
@@ -67,9 +94,9 @@
   .bar-row { display: grid; grid-template-columns: minmax(0, 1fr) 4.9em; gap: .3em 1em; align-items: center; }
   .bar-row dt { grid-column: 1; }
   .bar-row dd { margin: 0; grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) 4.9em; gap: 1em; align-items: center; }
-  .track { height: 1.32cqw; background: var(--line); display: block; }
-  .track span { display: block; height: 100%; width: var(--value); background: #81aaa6; }
-  .selected .track span { background: var(--accent); }
+  .track { height: 1.1cqw; background: #e6ebe2; display: block; border-radius: 100px; overflow: hidden; }
+  .track span { display: block; height: 100%; width: var(--value); background: #8ba995; border-radius: inherit; }
+  .selected .track span { background: linear-gradient(90deg, #256544, #3f8360); }
   .bar-row dd strong { text-align: right; font-variant-numeric: tabular-nums; }
   .selected dt { font-weight: bold; }
 
@@ -91,10 +118,10 @@
     max-width: calc(100vw - 1rem);
     gap: .35rem;
     padding: .35rem;
-    border-radius: .65rem;
+    border-radius: 1rem;
     align-items: center;
     background: var(--ink);
-    box-shadow: 0 .4rem 1.5rem #102d3630;
+    box-shadow: 0 1px 3px #162b233f, 0 .55rem 1.5rem #162b2335;
     color: #fff;
     z-index: 1;
   }
@@ -102,13 +129,18 @@
   .controls button {
     background: transparent;
     border: 0;
-    border-radius: .4rem;
+    border-radius: .65rem;
     padding: .55rem .65rem;
-    min-height: 40px;
+    min-width: 44px;
+    min-height: 44px;
     color: inherit;
     cursor: pointer;
   }
-  .controls button:hover:not(:disabled) { background: #28525b; }
+  .controls button:hover:not(:disabled) { background: #345746; }
+  @media (prefers-reduced-motion: no-preference) {
+    .controls button { transition: background-color 140ms ease-out, scale 120ms ease-out; }
+    .controls button:active:not(:disabled) { scale: .96; }
+  }
   .controls button:disabled { opacity: .43; cursor: default; }
   .controls button:focus-visible { outline-color: #9de8db; outline-offset: -2px; }
   #counter { min-width: 4rem; text-align: center; font-variant-numeric: tabular-nums; }
@@ -128,7 +160,17 @@
     h2 { font-size: clamp(1.9rem, 6.6cqw, 2.8rem); }
     h3 { font-size: 1.1rem; }
     .subtitle, .cover .subtitle, .cover .eyebrow, .cover .byline { font-size: 1rem; }
-    .cover h1 { font-size: clamp(2.7rem, 9.2cqw, 4rem); }
+    .cover h1 { font-size: clamp(2.65rem, 9cqw, 4rem); }
+    .cover-layout { grid-template-columns: 1fr; gap: 1.7rem; }
+    .horizons { display: flex; justify-content: space-between; gap: .4rem; border-top: 0; }
+    .horizons div { display: block; flex: 1; padding: .4rem 0; }
+    .horizons dt { font-size: 1.75rem; }
+    .horizons dd { font-size: .73rem; }
+    .surface, .insight { padding: .85rem; border-radius: .8rem; }
+    .table-panel { padding: .25rem .55rem .65rem; }
+    .insight .metric { font-size: 2rem; }
+    .procedure { grid-template-columns: 1fr; }
+    .procedure > div { padding-top: .65rem; }
     .cover .eyebrow { margin-bottom: 2.5rem; }
     .cover .byline { padding-top: 2rem; }
     .source { font-size: .78rem; padding-top: 1.25rem; }
@@ -150,7 +192,7 @@
     body { background: #fff; }
     .stage { padding: 0; }
     .deck { width: 13.333in; max-width: none; }
-    .slide[data-slide] { display: flex !important; width: 100%; height: 7.5in; margin: 0; break-after: page; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    .slide[data-slide] { display: flex !important; width: 100%; height: 7.5in; margin: 0; break-after: page; print-color-adjust: exact; -webkit-print-color-adjust: exact; border-radius: 0; box-shadow: none; }
     .slide[data-slide]:last-child { break-after: auto; }
     .controls, #notes { display: none !important; }
   }
@@ -161,8 +203,17 @@
   <article class="deck" aria-label="Презентация к защите проекта">
     <section class="slide cover" data-slide aria-labelledby="slide-1">
       <p class="eyebrow">Центральный университет · Машинное обучение</p>
-      <h1 id="slide-1">Прогноз заездов<br>в городском отеле</h1>
-      <p class="subtitle">Активные брони за 14, 7 и 3 дня до заезда</p>
+      <div class="cover-layout">
+        <div>
+          <h1 id="slide-1">Прогноз заездов<br>в городском отеле</h1>
+          <p class="subtitle">Сколько гостей приедет по активным броням</p>
+        </div>
+        <dl class="horizons" aria-label="Горизонты прогноза">
+          <div><dt>14</dt><dd>дней до заезда</dd></div>
+          <div><dt>7</dt><dd>дней до заезда</dd></div>
+          <div><dt>3</dt><dd>дня до заезда</dd></div>
+        </dl>
+      </div>
       <p class="byline">Михаил Пелевин и Владислав Лукьяненко</p>
       <div class="speaker"><p><strong>0:30.</strong> Отелю нужно заранее планировать смены и подготовку номеров. Расскажите, сколько заездов можно ожидать из броней, известных на дату прогноза.</p></div>
     </section>
@@ -170,7 +221,7 @@
     <section class="slide" data-slide aria-labelledby="slide-2">
       <h2 id="slide-2">Как оцениваем число заездов</h2>
       <p class="subtitle">79 330 броней городского отеля в Лиссабоне, июль 2015 — август 2017 года</p>
-      <div class="content stack">
+      <div class="content stack procedure">
         <div><h3>Собираем активные брони</h3><p>Оставляем брони, созданные и ещё не отменённые к дате прогноза.</p></div>
         <div><h3>Оцениваем вероятность заезда</h3><p>Суммируем вероятности по всем активным броням на дату заезда.</p></div>
         <div><h3>Сравниваем с фактом</h3><p>Основная метрика — дневной MAE в заездах.</p></div>
@@ -183,7 +234,7 @@
       <h2 id="slide-3">kNN с окном 60 дней выиграл валидацию</h2>
       <p class="subtitle">Дневной MAE на трёх временных окнах, среднее по горизонтам 14, 7 и 3 дня</p>
       <div class="content split comparison">
-        <dl class="bars">
+        <dl class="bars surface">
           <div class="bar-row"><dt>Исторический прогноз</dt><dd><span class="track" aria-hidden="true"><span style="--value:88.3%"></span></span><strong>2,649</strong></dd></div>
           <div class="bar-row"><dt>Логистическая регрессия</dt><dd><span class="track" aria-hidden="true"><span style="--value:84.27%"></span></span><strong>2,528</strong></dd></div>
           <div class="bar-row"><dt>kNN со всей историей</dt><dd><span class="track" aria-hidden="true"><span style="--value:80.1%"></span></span><strong>2,403</strong></dd></div>
@@ -200,9 +251,10 @@
     </section>
 
     <section class="slide" data-slide aria-labelledby="slide-4">
-      <h2 id="slide-4">Окно 60 дней снизило MAE на 20,7%</h2>
+      <h2 id="slide-4">Два варианта kNN на одинаковых датах</h2>
       <p class="subtitle">Один H2, одинаковые обучающие даты и окна оценки в 2017 году</p>
-      <div class="content">
+      <div class="content split analysis-split">
+        <div class="surface table-panel">
         <table class="table" aria-label="Сравнение среднего MAE на одинаковых датах">
           <thead><tr><th scope="col">Дневной MAE, заезды</th><th scope="col">kNN Влада<br>вся история</th><th scope="col">Наш kNN<br>60 дней</th></tr></thead>
           <tbody>
@@ -211,7 +263,12 @@
           </tbody>
         </table>
         <p class="note">MAE усреднён по горизонтам 14, 7 и 3 дня. Тест охватывает 123 даты заезда.</p>
-        <p class="note rule">У обеих версий kNN одинаковый принцип поиска редких броней. Разницу даёт период, по которому мы оцениваем доли заездов.</p>
+        </div>
+        <aside class="insight compact">
+          <h3>Общий летний тест</h3>
+          <p class="metric">−20,7%</p>
+          <p>Порог редкости у обеих моделей рассчитан по всей истории. Окно меняет только доли заездов.</p>
+        </aside>
       </div>
       <footer class="source"><a href="https://github.com/ChupaSabvei/Ml_project/blob/6e2f302d0d5f2fb504cf5170371dc5c60534687c/notebooks/Hotel_Final.ipynb">Ноутбук Влада, разделы 1–2</a> <a href="https://github.com/ChupaSabvei/Ml_project/blob/mpelevin/notebooks/final.ipynb">Наш ноутбук, правило 60 дней</a></footer>
       <div class="speaker"><p><strong>1:00.</strong> Мы воспроизвели расчёт Влада и переоценили наш kNN на его обучающих датах до 15 декабря 2016 года с учётом доступности исходов. Так сравнили именно окна оценки долей. На летнем тесте MAE за 14, 7 и 3 дня у Влада составил 3,666, 3,473 и 1,727, у нас — 3,184, 2,565 и 1,278. Летний период уже использовался ранее.</p></div>
@@ -221,7 +278,7 @@
       <h2 id="slide-5">На апрельском тесте ошибка снизилась на 31%</h2>
       <p class="subtitle">15 дат с 16 по 30 апреля 2017 года. Модель выбрана до расчёта теста</p>
       <div class="content split comparison">
-        <dl class="bars">
+        <dl class="bars surface">
           <div class="bar-row"><dt>Исторический прогноз</dt><dd><span class="track" aria-hidden="true"><span style="--value:94.03%"></span></span><strong>2,915</strong></dd></div>
           <div class="bar-row"><dt>Логистическая регрессия</dt><dd><span class="track" aria-hidden="true"><span style="--value:91.94%"></span></span><strong>2,850</strong></dd></div>
           <div class="bar-row selected"><dt>kNN с окном 60 дней</dt><dd><span class="track" aria-hidden="true"><span style="--value:64.84%"></span></span><strong>2,010</strong></dd></div>
@@ -240,11 +297,11 @@
       <h2 id="slide-6">Что SHAP и LIME показали о прогнозе</h2>
       <p class="subtitle">Прогноз вероятности заезда по отдельным броням за 7 дней</p>
       <div class="content split">
-        <div class="stack">
+        <div class="stack surface case">
           <div><h3>kNN с окном 60 дней</h3><p>По SHAP больше всего влияют отклонение от медианного срока и сам срок.</p></div>
           <div><h3>Вероятности заезда</h3><p>93,49% для обычных броней и 93,92% для редких.</p></div>
         </div>
-        <div class="stack">
+        <div class="stack surface case">
           <div><h3>Логистическая регрессия</h3><p>Вклад SHAP приходится на срок бронирования, единственный признак модели.</p></div>
           <div><h3>Точность LIME</h3><p>У kNN локальный R² от 0,14 до 0,43. Линейное приближение плохо передаёт порог.</p></div>
         </div>
@@ -257,11 +314,11 @@
       <h2 id="slide-7">Два дня, когда прогноз заметно ошибся</h2>
       <p class="subtitle">Летняя диагностика, горизонт 7 дней</p>
       <div class="content split">
-        <div class="stack">
+        <div class="stack surface case case-over">
           <div><h3>28 мая</h3><p class="metric">74,19 → 60</p><p>Прогноз и факт из 79 активных броней.</p></div>
           <div><h3>Откуда завышение</h3><p>Фон SHAP уже даёт 73,92 заезда. Вклады добавляют 0,28.</p></div>
         </div>
-        <div class="stack">
+        <div class="stack surface case">
           <div><h3>25 августа</h3><p class="metric">95,80 → 102</p><p>Прогноз и факт из 102 активных броней.</p></div>
           <div><h3>Откуда занижение</h3><p>Вклады подняли прогноз на 0,36 заезда. Вероятности модели остались ниже 100%.</p></div>
         </div>
@@ -273,7 +330,7 @@
     <section class="slide" data-slide aria-labelledby="slide-8">
       <h2 id="slide-8">В выходные дневная ошибка выше</h2>
       <p class="subtitle">Разрез Влада, горизонт 7 дней, 123 даты заезда с мая по август 2017 года</p>
-      <div class="content">
+      <div class="content surface table-panel">
         <table class="table" aria-label="Дневной MAE по будням и выходным">
           <thead><tr><th scope="col">Дата заезда</th><th scope="col">Дней</th><th scope="col">MAE Влада</th><th scope="col">Наш MAE</th></tr></thead>
           <tbody>
